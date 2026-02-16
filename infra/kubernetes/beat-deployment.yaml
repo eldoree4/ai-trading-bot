@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trading-bot-beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trading-bot-beat
+  template:
+    metadata:
+      labels:
+        app: trading-bot-beat
+    spec:
+      containers:
+      - name: beat
+        image: yourorg/ai-trading-bot-worker:latest
+        envFrom:
+        - secretRef:
+            name: trading-bot-secrets
+        - configMapRef:
+            name: trading-bot-config
+        command: ["celery", "-A", "workers.celery_app", "beat", "--loglevel=info"]
